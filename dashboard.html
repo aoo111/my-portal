@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Portal</title>
+<style>
+  :root{
+    --bg:#f4efe7;
+    --card-bg:#fbf9f5;
+    --border:#e2dccb;
+    --border-strong:#cfc7b2;
+    --text:#3a352c;
+    --text-soft:#8a8272;
+    --accent:#a9825a;
+    --heart:#c0654f;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+    min-height:100vh;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    background:var(--card-bg);
+    border-bottom:1px solid var(--border);
+    padding:28px 32px 0;
+  }
+
+  .logo{
+    font-family:"Georgia","Noto Serif KR",serif;
+    font-size:28px;
+    letter-spacing:2px;
+    font-weight:400;
+    margin:0 0 20px;
+    color:var(--text);
+  }
+  .logo span{ color:var(--accent); font-style:italic; }
+
+  .header-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    flex-wrap:wrap;
+    padding-bottom:0;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    flex-wrap:wrap;
+  }
+
+  .tab-btn{
+    background:none;
+    border:none;
+    border-bottom:2px solid transparent;
+    padding:10px 18px;
+    font-size:15px;
+    color:var(--text-soft);
+    cursor:pointer;
+    font-family:inherit;
+    transition:color .15s, border-color .15s;
+    white-space:nowrap;
+  }
+  .tab-btn:hover{ color:var(--text); }
+  .tab-btn.active{
+    color:var(--text);
+    border-bottom-color:var(--accent);
+    font-weight:600;
+  }
+  .tab-btn.fav-tab.active{ border-bottom-color:var(--heart); }
+
+  .search-wrap{
+    position:relative;
+    margin-bottom:14px;
+  }
+  .search-wrap input{
+    width:240px;
+    max-width:60vw;
+    padding:9px 14px 9px 34px;
+    border:1px solid var(--border-strong);
+    border-radius:20px;
+    background:#fff;
+    font-size:14px;
+    color:var(--text);
+    outline:none;
+    font-family:inherit;
+  }
+  .search-wrap input:focus{ border-color:var(--accent); }
+  .search-wrap::before{
+    content:"⚲";
+    position:absolute;
+    left:13px;
+    top:50%;
+    transform:translateY(-50%) rotate(90deg);
+    color:var(--text-soft);
+    font-size:14px;
+    pointer-events:none;
+  }
+
+  /* ---------- Main ---------- */
+  main{
+    padding:32px;
+    max-width:1180px;
+    margin:0 auto;
+  }
+
+  .group-title{
+    font-size:14px;
+    letter-spacing:1px;
+    color:var(--text-soft);
+    text-transform:uppercase;
+    margin:0 0 14px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .group-block{ margin-bottom:36px; }
+  .group-block:last-child{ margin-bottom:0; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+  @media (min-width:600px){
+    .grid{ grid-template-columns:repeat(2,1fr); }
+  }
+  @media (min-width:900px){
+    .grid{ grid-template-columns:repeat(3,1fr); }
+  }
+
+  .card{
+    position:relative;
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:10px;
+    transition:border-color .15s, transform .15s;
+  }
+  .card:hover{
+    border-color:var(--border-strong);
+    transform:translateY(-2px);
+  }
+
+  .card-link{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:18px 44px 18px 18px;
+    text-decoration:none;
+    color:inherit;
+  }
+
+  .icon-wrap{
+    width:40px;
+    height:40px;
+    flex:none;
+    border-radius:8px;
+    background:#fff;
+    border:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .icon-wrap img{ width:22px; height:22px; }
+  .icon-fallback{
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:"Georgia",serif;
+    font-size:16px;
+    color:var(--accent);
+    background:#f1ece0;
+  }
+
+  .card-text{ min-width:0; }
+  .site-name{
+    font-size:15px;
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .breadcrumb{
+    margin-top:3px;
+    font-size:12px;
+    color:var(--text-soft);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  .fav-btn{
+    position:absolute;
+    top:10px;
+    right:10px;
+    width:28px;
+    height:28px;
+    border:none;
+    background:transparent;
+    cursor:pointer;
+    font-size:17px;
+    color:var(--border-strong);
+    line-height:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    transition:color .15s, background .15s;
+  }
+  .fav-btn:hover{ background:#f1ece0; }
+  .fav-btn.active{ color:var(--heart); }
+
+  .empty-state{
+    text-align:center;
+    color:var(--text-soft);
+    padding:60px 0;
+    font-size:14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="logo">My <span>Portal</span></h1>
+  <div class="header-row">
+    <nav class="tabs" id="tabs"></nav>
+    <div class="search-wrap">
+      <input type="text" id="searchInput" placeholder="사이트 검색...">
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="content"></div>
+</main>
+
+<script>
+/* =========================================================
+   데이터 정의
+   - 카테고리(대분류) > 그룹(중분류, 없으면 name:null) > 사이트
+   - url은 공식 도메인 기준. 확실치 않은 것은 //추정 주석 표기
+   ========================================================= */
+const SITE_DATA = [
+  {
+    id: "sns",
+    label: "SNS",
+    groups: [
+      {
+        name: null,
+        sites: [
+          { id: "youtube",   name: "유튜브",     url: "https://www.youtube.com" },
+          { id: "instagram", name: "인스타그램", url: "https://www.instagram.com" },
+          { id: "naver",     name: "네이버",     url: "https://www.naver.com" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "ai",
+    label: "생성형 AI",
+    groups: [
+      {
+        name: "채팅서비스",
+        sites: [
+          { id: "chatgpt",     name: "ChatGPT",     url: "https://chat.openai.com" },
+          { id: "gemini",      name: "Gemini",      url: "https://gemini.google.com" },
+          { id: "claude",      name: "Claude",      url: "https://claude.ai" },
+          { id: "perplexity",  name: "Perplexity",  url: "https://www.perplexity.ai" }
+        ]
+      },
+      {
+        name: "음성서비스",
+        sites: [
+          { id: "suno",       name: "Suno",       url: "https://suno.com" },
+          { id: "elevenlabs", name: "ElevenLabs", url: "https://elevenlabs.io" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "dev",
+    label: "개발·배포",
+    groups: [
+      {
+        name: null,
+        sites: [
+          { id: "github",    name: "GitHub",              url: "https://github.com" },
+          { id: "vercel",    name: "Vercel",              url: "https://vercel.com" },
+          { id: "openaiapi", name: "OpenAI API",          url: "https://platform.openai.com" },
+          { id: "streamlit", name: "share.streamlit.io",  url: "https://share.streamlit.io" }
+        ]
+      }
+    ]
+  },
+  {
+    id: "info",
+    label: "정보 사이트",
+    groups: [
+      {
+        name: "뉴스·경제",
+        sites: [
+          { id: "hankyung", name: "한국경제", url: "https://www.hankyung.com" },
+          { id: "mk",       name: "매일경제", url: "https://www.mk.co.kr" },
+          { id: "yna",      name: "연합뉴스", url: "https://www.yna.co.kr" }
+        ]
+      },
+      {
+        name: "리포트·리서치",
+        sites: [
+          { id: "hkconsensus", name: "한경 컨센서스",     url: "https://consensus.hankyung.com" },
+          { id: "kisrating",   name: "한국신용평가",       url: "https://www.kisrating.com" },
+          { id: "nicerating",  name: "NICE신용평가",       url: "https://www.nicerating.com" },
+          // 추정: 특정 증권사가 지정되지 않아 리서치 모음 페이지인 네이버금융 리서치로 연결
+          { id: "research",    name: "증권사 리서치센터",  url: "https://finance.naver.com/research/" }
+        ]
+      }
+    ]
+  }
+];
+
+const FAV_KEY = "portal_favorites";
+const state = {
+  activeCategory: SITE_DATA[0].id,
+  searching: false
+};
+
+/* ---------- localStorage 즐겨찾기 ---------- */
+function loadFavorites(){
+  try{
+    return new Set(JSON.parse(localStorage.getItem(FAV_KEY)) || []);
+  }catch(e){
+    return new Set();
+  }
+}
+function saveFavorites(set){
+  localStorage.setItem(FAV_KEY, JSON.stringify([...set]));
+}
+let favorites = loadFavorites();
+
+/* ---------- 유틸: 전체 사이트 평탄화 ---------- */
+function flattenSites(){
+  const list = [];
+  SITE_DATA.forEach(cat=>{
+    cat.groups.forEach(group=>{
+      group.sites.forEach(site=>{
+        list.push({ ...site, categoryLabel: cat.label, groupLabel: group.name });
+      });
+    });
+  });
+  return list;
+}
+const ALL_SITES = flattenSites();
+
+/* ---------- 아이콘 ---------- */
+function getFaviconUrl(url){
+  try{
+    const domain = new URL(url).hostname;
+    return `https://www.google.com/s2/favicons?sz=64&domain=${domain}`;
+  }catch(e){
+    return "";
+  }
+}
+function buildIcon(site){
+  const wrap = document.createElement("div");
+  wrap.className = "icon-wrap";
+  const img = document.createElement("img");
+  img.src = getFaviconUrl(site.url);
+  img.alt = "";
+  img.onerror = function(){
+    wrap.innerHTML = `<div class="icon-fallback">${site.name.charAt(0)}</div>`;
+  };
+  wrap.appendChild(img);
+  return wrap;
+}
+
+/* ---------- 카드 생성 ---------- */
+function buildCard(site, options = {}){
+  const { showBreadcrumb = false } = options;
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const favBtn = document.createElement("button");
+  favBtn.className = "fav-btn" + (favorites.has(site.id) ? " active" : "");
+  favBtn.setAttribute("aria-label", "즐겨찾기 토글");
+  favBtn.innerHTML = favorites.has(site.id) ? "♥" : "♡";
+  favBtn.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(site.id);
+  });
+
+  const link = document.createElement("a");
+  link.className = "card-link";
+  link.href = site.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  const icon = buildIcon(site);
+
+  const textWrap = document.createElement("div");
+  textWrap.className = "card-text";
+  const nameEl = document.createElement("div");
+  nameEl.className = "site-name";
+  nameEl.textContent = site.name;
+  textWrap.appendChild(nameEl);
+
+  if(showBreadcrumb){
+    const crumb = document.createElement("div");
+    crumb.className = "breadcrumb";
+    const path = site.groupLabel ? `${site.categoryLabel} > ${site.groupLabel}` : site.categoryLabel;
+    crumb.textContent = `${site.name} · ${path}`;
+    textWrap.appendChild(crumb);
+  }
+
+  link.appendChild(icon);
+  link.appendChild(textWrap);
+  card.appendChild(favBtn);
+  card.appendChild(link);
+  return card;
+}
+
+function toggleFavorite(siteId){
+  if(favorites.has(siteId)) favorites.delete(siteId);
+  else favorites.add(siteId);
+  saveFavorites(favorites);
+  render();
+}
+
+/* ---------- 렌더링 ---------- */
+function renderTabs(){
+  const tabsEl = document.getElementById("tabs");
+  tabsEl.innerHTML = "";
+
+  SITE_DATA.forEach(cat=>{
+    const btn = document.createElement("button");
+    btn.className = "tab-btn" + (!state.searching && state.activeCategory === cat.id ? " active" : "");
+    btn.textContent = cat.label;
+    btn.addEventListener("click", ()=>{
+      state.activeCategory = cat.id;
+      state.searching = false;
+      document.getElementById("searchInput").value = "";
+      render();
+    });
+    tabsEl.appendChild(btn);
+  });
+
+  const favBtn = document.createElement("button");
+  favBtn.className = "tab-btn fav-tab" + (!state.searching && state.activeCategory === "favorites" ? " active" : "");
+  favBtn.textContent = "★ 즐겨찾기";
+  favBtn.addEventListener("click", ()=>{
+    state.activeCategory = "favorites";
+    state.searching = false;
+    document.getElementById("searchInput").value = "";
+    render();
+  });
+  tabsEl.appendChild(favBtn);
+}
+
+function renderContent(){
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+
+  // 1) 검색 모드
+  if(query){
+    const matched = ALL_SITES.filter(s => s.name.toLowerCase().includes(query));
+    const block = document.createElement("div");
+    block.className = "group-block";
+    if(matched.length === 0){
+      block.innerHTML = `<div class="empty-state">"${escapeHtml(query)}"에 대한 검색 결과가 없습니다.</div>`;
+    }else{
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      matched.forEach(site => grid.appendChild(buildCard(site, { showBreadcrumb:true })));
+      block.appendChild(grid);
+    }
+    content.appendChild(block);
+    return;
+  }
+
+  // 2) 즐겨찾기 탭
+  if(state.activeCategory === "favorites"){
+    const favSites = ALL_SITES.filter(s => favorites.has(s.id));
+    const block = document.createElement("div");
+    block.className = "group-block";
+    if(favSites.length === 0){
+      block.innerHTML = `<div class="empty-state">아직 즐겨찾기한 사이트가 없습니다.<br>카드 우측 상단의 하트를 눌러 추가해보세요.</div>`;
+    }else{
+      const grid = document.createElement("div");
+      grid.className = "grid";
+      favSites.forEach(site => grid.appendChild(buildCard(site, { showBreadcrumb:true })));
+      block.appendChild(grid);
+    }
+    content.appendChild(block);
+    return;
+  }
+
+  // 3) 일반 카테고리
+  const cat = SITE_DATA.find(c => c.id === state.activeCategory) || SITE_DATA[0];
+  cat.groups.forEach(group=>{
+    const block = document.createElement("div");
+    block.className = "group-block";
+
+    if(group.name){
+      const title = document.createElement("h2");
+      title.className = "group-title";
+      title.textContent = group.name;
+      block.appendChild(title);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    group.sites.forEach(site => grid.appendChild(buildCard(site)));
+    block.appendChild(grid);
+
+    content.appendChild(block);
+  });
+}
+
+function escapeHtml(str){
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function render(){
+  renderTabs();
+  renderContent();
+}
+
+/* ---------- 검색 이벤트 ---------- */
+document.getElementById("searchInput").addEventListener("input", (e)=>{
+  state.searching = e.target.value.trim().length > 0;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
